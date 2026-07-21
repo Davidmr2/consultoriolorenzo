@@ -1,0 +1,13 @@
+﻿namespace Consultoriolorenzo.DTOs
+{
+	public class UsuarioDTO
+	{
+		public string Username { get; set; } = string.Empty;
+
+		public string NombreCompleto { get; set; } = string.Empty;
+
+		public string Correo { get; set; } = string.Empty;
+
+		public string Rol { get; set; } = string.Empty;
+	}
+}
