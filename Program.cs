@@ -8,15 +8,18 @@ using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Conexion a SQL Server
 builder.Services.AddDbContext<AppDbContext>(options =>
 	options.UseSqlServer(builder.Configuration.GetConnectionString("BaseDeDatos")));
 
+// Controllers
 builder.Services.AddControllers()
 	.AddJsonOptions(options =>
 	{
 		options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
 	});
 
+// Swagger
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(c =>
@@ -27,14 +30,15 @@ builder.Services.AddSwaggerGen(c =>
 		Version = "v1"
 	});
 
+	// Configuración JWT para Swagger
 	c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
 	{
+		Description = "Ingrese el token JWT.\n\nEjemplo:\nBearer eyJhbGciOiJIUzI1Ni...",
 		Name = "Authorization",
-		Type = SecuritySchemeType.ApiKey,
-		Scheme = "Bearer",
-		BearerFormat = "JWT",
 		In = ParameterLocation.Header,
-		Description = "Bearer {token}"
+		Type = SecuritySchemeType.Http,
+		Scheme = "bearer",
+		BearerFormat = "JWT"
 	});
 
 	c.AddSecurityRequirement(new OpenApiSecurityRequirement
@@ -44,8 +48,8 @@ builder.Services.AddSwaggerGen(c =>
 			{
 				Reference = new OpenApiReference
 				{
-					Id = "Bearer",
-					Type = ReferenceType.SecurityScheme
+					Type = ReferenceType.SecurityScheme,
+					Id = "Bearer"
 				}
 			},
 			Array.Empty<string>()
@@ -53,6 +57,7 @@ builder.Services.AddSwaggerGen(c =>
 	});
 });
 
+// JWT
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 .AddJwtBearer(options =>
 {
@@ -75,6 +80,7 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+// Middleware
 if (app.Environment.IsDevelopment())
 {
 	app.UseSwagger();
